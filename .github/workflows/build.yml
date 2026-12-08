@@ -23,3 +23,34 @@ jobs:
         with:
           name: SpotifyLyrics
           path: dist/SpotifyLyrics.exe
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      # Discord's SDK can't be committed. Put a private download link to
+      # discord_partner_sdk.aar in this repository secret to build the APK here.
+      SDK_URL: ${{ secrets.DISCORD_SDK_AAR_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip without the Discord SDK
+        if: env.SDK_URL == ''
+        run: echo "::notice::Set the DISCORD_SDK_AAR_URL secret to build the Android app (see android/README.md)."
+      - uses: actions/setup-java@v4
+        if: env.SDK_URL != ''
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Get the Discord SDK
+        if: env.SDK_URL != ''
+        run: curl -fsSL "$SDK_URL" -o android/app/libs/discord_partner_sdk.aar
+      - name: Build APK
+        if: env.SDK_URL != ''
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        if: env.SDK_URL != ''
+        with:
+          name: SpotifyLyrics-android
+          path: android/app/build/outputs/apk/debug/app-debug.apk

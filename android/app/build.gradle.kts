@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Release signing: local.properties (not in git) may name a keystore.properties file with
+// storeFile, storePassword, keyAlias and keyPassword. Without it, release builds are unsigned.
+fun loadProps(file: File) = Properties().apply { if (file.exists()) file.inputStream().use { load(it) } }
+val signingProps = loadProps(rootProject.file("local.properties"))
+    .getProperty("releaseKeystoreProps")?.let { loadProps(file(it)) }
 
 android {
     namespace = "com.djo022.spotifylyrics"
@@ -17,6 +25,19 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild {
             cmake { cppFlags += "-std=c++20"; arguments += "-DANDROID_STL=c++_shared" }
+        }
+    }
+    if (signingProps != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(signingProps.getProperty("storeFile"))
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+            }
+        }
+        buildTypes {
+            getByName("release") { signingConfig = signingConfigs.getByName("release") }
         }
     }
     buildFeatures {

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(lyricsbridge CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(discord_partner_sdk REQUIRED CONFIG)
+add_library(lyricsbridge SHARED bridge.cpp)
+target_link_libraries(lyricsbridge discord_partner_sdk::discord_partner_sdk log)

@@ -42,7 +42,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: Python 3.12, `pip install
 
 ## Android
 
-Not yet. Discord on phones has no local connection like the desktop app has. The planned route is Discord's official Social SDK, which supports Android from version 1.10. Apps that log in with your account token break Discord's rules, and this project won't use them.
+Yes, in early testing. The Android app uses Discord's official Social SDK, which sets your status through the Discord app on your phone, with no login inside this app. You need Android 7 or newer, Spotify, and Discord signed in.
+
+1. Install the APK from [Releases](../../releases).
+2. Open it, paste your Discord Application ID, and turn on notification access when it asks. That's how Android lets it see what Spotify is playing. It never reads your notifications.
+3. Allow it to run without battery limits, so your status keeps updating with the screen off.
+
+The current lyric also shows in your notifications. To build it yourself, see [android/README.md](android/README.md). Apps that log in with your account token break Discord's rules, and this project won't use them.
 
 ## Timing
 
